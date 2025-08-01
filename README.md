@@ -1,4 +1,4 @@
-# mariadb-backup
+# ghcr.io/jhe-iqbis/mariadb-backup
 
 Lightweight Docker image for scheduled MariaDB backups
 
