@@ -10,8 +10,8 @@ CMD [ "schedule.sh" ]
 HEALTHCHECK --interval=1m --timeout=10s --start-period=10s --start-interval=1s --retries=1 CMD [ "healthcheck.sh" ]
 
 ARG IMAGE_CREATED
-ARG IMAGE_COMMIT
 ARG IMAGE_VERSION
+ARG IMAGE_COMMIT
 
 LABEL org.opencontainers.image.created="${IMAGE_CREATED}" \
     org.opencontainers.image.authors="iQbis consulting GmbH" \
