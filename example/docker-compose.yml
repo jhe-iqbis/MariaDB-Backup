@@ -1,0 +1,62 @@
+services:
+  db:
+    image: ${DB_IMAGE?:error}
+    environment:
+      MARIADB_DATABASE: ${DB_DATABASE?:error}
+      MARIADB_USER: ${DB_USER?:error}
+      MARIADB_PASSWORD: ${DB_PASSWORD?:error}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD?:error}
+    networks:
+      - default
+    restart: on-failure:3
+    volumes:
+      - type: bind
+        source: ./initdb
+        target: /docker-entrypoint-initdb.d
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./data/db
+        target: /var/lib/mysql
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: [ "CMD", "healthcheck.sh", "--connect", "--innodb_initialized" ]
+      interval: 10m
+      timeout: 10s
+      retries: 3
+      start_period: 10m
+      start_interval: 1s
+
+  db-backup:
+    image: ghcr.io/jhe-iqbis/mariadb-backup
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ?:error}
+      MARIADB_DATABASE: ${DB_DATABASE?:error}
+      MARIADB_USER: ${DB_USER?:error}
+      MARIADB_PASSWORD: ${DB_PASSWORD?:error}
+      MARIADB_HOST: db
+      # DEBUG: "false"
+      # MARIADB_ARGS: "--skip-ssl"
+      # BACKUP_DIR: "/backup"
+      # BACKUP_INTERVAL_SECONDS: "60 * 60 * 26"
+      # BACKUP_RETRY_INTERVAL_SECONDS: "30"
+      # BACKUP_NEXT_DATE: "tomorrow 03:00"
+      # PRUNE_AGE_SECONDS: "60 * 60 * 24 * 30"
+      # PRUNE_RETAIN_COUNT: "64"
+    networks:
+      - default
+    restart: on-failure:3
+    volumes:
+      - type: bind
+        source: ./backup
+        target: /backup
+        bind:
+          create_host_path: true
+
+networks:
+  default:
