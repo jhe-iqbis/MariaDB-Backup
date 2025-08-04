@@ -21,6 +21,11 @@ Lightweight Docker image for scheduled MariaDB backups
 -   **Lightweight and Maintainable**
     -   Compact image size (~55MB) based on Alpine Linux.
     -   Entirely implemented in Bash for ease of understanding, modification, and forking.
+-   **Efficient zstd Compression**
+    -   All backups are compressed using [zstd](https://facebook.github.io/zstd/) for fast and space-efficient storage.
+    -   Provides rapid backup and restore performance compared to traditional gzip compression.
+-   **Rapid Startup and Shutdown**
+    -   Designed for quick container startup and shutdown, enabling seamless and efficient stack updates.
 
 ## License
 
