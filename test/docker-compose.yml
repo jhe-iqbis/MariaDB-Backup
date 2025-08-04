@@ -2,6 +2,7 @@ services:
   db:
     image: ${DB_IMAGE?:error}
     environment:
+      TZ: ${TZ?:error}
       MARIADB_DATABASE: ${DB_DATABASE?:error}
       MARIADB_USER: ${DB_USER?:error}
       MARIADB_PASSWORD: ${DB_PASSWORD?:error}
