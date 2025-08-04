@@ -1,11 +1,17 @@
 #! /bin/bash
 
-set -euo pipefail
+set -uo pipefail
 
 # Log and execute the given command.
 log_cmd() {
 	echo "$(date --rfc-3339=seconds) [Test] [exec]: $*"
 	"$@"
+	local err="$?"
+	if test "$err" -ne 0; then
+		echo "$(date --rfc-3339=seconds) [Test] [ERROR]: Command exited with code $err."
+		log_cmd docker compose down
+		exit "$err"
+	fi
 }
 
 # Log and assign the current BACKUP_PATH to the variable named $1.
@@ -24,11 +30,11 @@ test_backup_value() {
 	zstd -cd "${!1}" |grep -Pqz 'INSERT INTO `test_table` VALUES(\n| )?\('"$2"'\);'
 }
 
-# Test if a backup becomes available in the next $1 seconds. Default is 1 second.
+# Test if a backup becomes available in the next $1 seconds. Default is 2 seconds.
 # If SUCCESS, BACKUP_PATH is set to the path of the backup that was found.
 test_new_backup() {
 	local i
-	for ((i=0; i<="${1:-1}00"; i++)); do
+	for ((i=0; i<="${1:-2}00"; i++)); do
 	 	BACKUP_PATH="$BACKUP_DIR/backup-$MARIADB_HOST-$MARIADB_DATABASE-$(date -Is).sql.zst"
 		if test -f "$BACKUP_PATH"; then
 			return 0
@@ -82,13 +88,13 @@ log_cmd test_backup_present backup00
 log_cmd db_update 10
 log_cmd test_backup_value backup05 5
 log_cmd sleep 4
-log_cmd test_new_backup 2
+log_cmd test_new_backup
 log_set backup10
 log_cmd test_backup_present backup00
 log_cmd test_backup_present backup05
 log_cmd db_update 20
 log_cmd test_backup_value backup10 10
-log_cmd sleep 10
+log_cmd sleep 9
 log_cmd test_new_backup
 log_set backup20
 log_cmd test_backup_pruned backup00 0
@@ -110,11 +116,14 @@ log_cmd test_backup_pruned backup10 0
 log_cmd test_backup_present backup20
 log_cmd db_update 45
 log_cmd test_backup_value backup35 35
-log_cmd sleep 10
+log_cmd docker compose exec db-backup restore.sh "$backup20"
+log_cmd sleep 9
 log_cmd test_new_backup
 log_set backup45
 log_cmd test_backup_pruned backup20 0
 log_cmd test_backup_present backup35
+log_cmd sleep 0.1
+log_cmd test_backup_value backup45 20
 log_cmd docker compose exec db-backup prune.sh
 log_cmd test_backup_present backup35
 log_cmd test_backup_present backup45
