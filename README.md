@@ -13,11 +13,7 @@ Lightweight Docker image for scheduled MariaDB backups
     -   Prunes old backups based on configurable retention policies.
     -   Limits the total number of retained backups by removing the oldest when the maximum is exceeded.
 -   **User-Friendly Operations**  
-    Built-in scripts to:
-    -   Connect to the database immediately without needing to remember all options for the `mariadb` command-line tool.
-    -   Create a manual backup on demand.
-    -   Restore a backup from a selected backup file.
-    -   Prune old backups immediately.
+    Provides simple scripts for common backup, restore, and maintenance tasks. See "Included Scripts" below.
 -   **Lightweight and Maintainable**
     -   Compact image size (~55MB) based on Alpine Linux.
     -   Entirely implemented in Bash for ease of understanding, modification, and forking.
@@ -26,6 +22,37 @@ Lightweight Docker image for scheduled MariaDB backups
     -   Provides rapid backup and restore performance compared to traditional gzip compression.
 -   **Rapid Startup and Shutdown**
     -   Designed for quick container startup and shutdown, enabling seamless and efficient stack updates.
+
+## Included Scripts
+
+This image includes several scripts to simplify backup operations and container management:
+
+### Utility Scripts
+
+-   **backup.sh**  
+    Creates a new backup immediately, using the current environment configuration. The backup is compressed with zstd and stored in the backup directory.  
+    _Does not accept any arguments._
+-   **connect.sh**  
+    Opens an interactive MariaDB shell with the configured credentials.  
+    _All arguments are forwarded to the `mariadb` command-line client._
+-   **prune.sh**  
+    Prunes old backups according to the configured retention policy, removing files that exceed the age or count limits.  
+    _Does not accept any arguments._
+-   **restore.sh**  
+    Restores the database from a specified backup file in the backup directory.  
+    _Accepts a backup file path as its argument._
+
+### Internal Scripts
+
+-   **docker-entrypoint.sh**  
+    The main entrypoint script that initializes the environment, loads secrets, and starts the container command. By default, it runs `schedule.sh`.  
+    _Accepts a command and its arguments to run._
+-   **schedule.sh**  
+    Handles backup scheduling, ensuring backups are performed at the correct times and missed backups are handled.  
+    _Does not accept any arguments._
+-   **healthcheck.sh**  
+    Used as a Docker healthcheck to verify that `schedule.sh` is running.  
+    _Does not accept any arguments._
 
 ## License
 
