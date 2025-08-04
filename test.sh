@@ -27,7 +27,7 @@ db_update() {
 
 # Test if the `test_table`.`test_value` is set to $2 in the dump of the variable named $1.
 test_backup_value() {
-	zstd -cd "${!1}" |grep -Pqz 'INSERT INTO `test_table` VALUES(\n| )?\('"$2"'\);'
+	zstd -cd "${!1}"| grep -Pqz 'INSERT INTO `test_table` VALUES(\n| )?\('"$2"'\);'
 }
 
 # Test if a backup becomes available in the next $1 seconds. Default is 2 seconds.

@@ -42,7 +42,7 @@ while true; do
         sleep 1
         continue
     fi
-    mariadb-dump $MARIADB_ARGS -h"$MARIADB_HOST" -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE"| zstd >"$backup_path"
+    mariadb-dump $MARIADB_ARGS -h"$MARIADB_HOST" -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE"| sed -e 's,/\*![0-9]\+ *DEFINER *= *[^*]*\*/ *,,'| zstd >"$backup_path"
     mysql_note "Database backup written to \"$backup_path\"."
     exit 0
 done
