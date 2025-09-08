@@ -9,7 +9,7 @@ services:
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD?:error}
     networks:
       - default
-    restart: on-failure:3
+    restart: always
     volumes:
       - type: bind
         source: ./initdb
@@ -51,7 +51,7 @@ services:
       # PRUNE_RETAIN_COUNT: "64"
     networks:
       - default
-    restart: on-failure:3
+    restart: always
     volumes:
       - type: bind
         source: ./backup
