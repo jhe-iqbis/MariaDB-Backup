@@ -10,29 +10,30 @@ shopt -s nullglob
 
 # logging functions
 mysql_log() {
-	local type="$1"; shift
-	printf '%s [%s] [Prune]: %s\n' "$(date --rfc-3339=seconds)" "$type" "$*"
+    local type="$1"
+    shift
+    printf '%s [%s] [Prune]: %s\n' "$(date --rfc-3339=seconds)" "$type" "$*"
 }
 mysql_note() {
-	mysql_log Note "$@"
+    mysql_log Note "$@"
 }
 mysql_warn() {
-	mysql_log Warn "$@" >&2
+    mysql_log Warn "$@" >&2
 }
 mysql_error() {
-	mysql_log ERROR "$@" >&2
-	exit 1
+    mysql_log ERROR "$@" >&2
+    exit 1
 }
 ### END Official MariaDB functions taken from https://github.com/MariaDB/mariadb-docker/blob/master/12.0/docker-entrypoint.sh
 
 mysql_debug() {
-	if "$DEBUG"; then
-		mysql_log DEBUG "$@" >&2
-	fi
+    if "$DEBUG"; then
+        mysql_log DEBUG "$@" >&2
+    fi
 }
 
 if test "$#" -ne 0; then
-	mysql_error "This script does not accept arguments."
+    mysql_error "This script does not accept arguments."
 fi
 
 declare -i exitcode="0"
@@ -70,4 +71,3 @@ for backup_path in "$BACKUP_DIR/backup-$MARIADB_HOST-$MARIADB_DATABASE-"*.sql.zs
     fi
 done
 exit "$exitcode"
-
