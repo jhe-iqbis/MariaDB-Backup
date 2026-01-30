@@ -80,6 +80,13 @@ fi
 if [[ "$is_force" -eq "0" && "$backup_path" != *"backup-$MARIADB_HOST-$MARIADB_DATABASE-"*.sql.zst ]]; then
     mysql_error "BACKUP_PATH \"$backup_path\" does not match \"*backup-$MARIADB_HOST-$MARIADB_DATABASE-*.sql.zst\". If you are sure, that you want to load this dump, use -f/--force."
 fi
+mysql_note "Recreating empty database..."
+mariadb $MARIADB_ARGS -h"$MARIADB_HOST" -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" <<EOF
+DROP DATABASE IF EXISTS \`$MARIADB_DATABASE\`;
+CREATE DATABASE \`$MARIADB_DATABASE\`;
+QUIT
+EOF
+mysql_note "Recreated empty database."
 mysql_note "Restoring database backup \"$backup_path\"..."
 zstd -cd "$backup_path" | sed -e 's,/\*![0-9]\+ *DEFINER *= *[^*]*\*/ *,,' | mariadb $MARIADB_ARGS -h"$MARIADB_HOST" -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE"
 mysql_note "Database backup \"$backup_path\" successfully restored."

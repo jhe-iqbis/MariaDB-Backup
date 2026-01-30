@@ -33,7 +33,7 @@ This image includes several scripts to simplify backup operations and container 
     Creates a new backup immediately, using the current environment configuration. The backup is compressed with zstd and stored in the backup directory.  
     _Does not accept any arguments._
 -   **connect.sh**  
-    Opens an interactive MariaDB shell with the configured credentials.  
+    Opens an interactive MariaDB shell with the configured credentials. Use **fallback-connect.sh** instead if the configured database does not exist.  
     _All arguments are forwarded to the `mariadb` command-line client._
 -   **prune.sh**  
     Prunes old backups according to the configured retention policy, removing files that exceed the age or count limits.  
