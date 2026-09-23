@@ -1,4 +1,4 @@
-#! /bin/bash
+#!/bin/bash
 
 set -emuo pipefail
 shopt -s nullglob
