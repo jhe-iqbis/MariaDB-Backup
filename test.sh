@@ -4,19 +4,18 @@ set -uo pipefail
 
 # Log and execute the given command.
 test_cmd() {
-    echo "$(date --rfc-3339=seconds) [Test] [exec]: $*"
+    echo -e "$(date --rfc-3339=seconds) [\e[34mTest\e[0m] [\e[33mexec\e[0m]: $*"
     "$@"
     local err="$?"
     if test "$err" -ne 0; then
-        echo "$(date --rfc-3339=seconds) [Test] [ERROR]: Command exited with code $err."
-        test_cmd docker compose down
+        echo -e "$(date --rfc-3339=seconds) [\e[34mTest\e[0m] [\e[31mERROR\e[0m]: Command exited with code $err."
         exit "$err"
     fi
 }
 
 # Log and assign the current BACKUP_PATH to the variable named $1.
 test_set() {
-    echo "$(date --rfc-3339=seconds) [Test] [ set]: $1=$BACKUP_PATH"
+    echo -e "$(date --rfc-3339=seconds) [\e[34mTest\e[0m] [\e[32m set\e[0m]: $1=$BACKUP_PATH"
     declare -g "$1"="$BACKUP_PATH"
 }
 
@@ -42,7 +41,7 @@ test_new_backup() {
             sleep 0.01
         fi
     done
-    echo "\"$BACKUP_PATH\" does not exist."
+    echo -e "$(date --rfc-3339=seconds) [\e[34mTest\e[0m] [\e[31mERROR\e[0m]: \"$BACKUP_PATH\" does not exist."
     return 1
 }
 
@@ -61,7 +60,7 @@ test_backup_pruned() {
             return 0
         fi
     done
-    echo "\"$BACKUP_PATH\" still exists."
+    echo -e "$(date --rfc-3339=seconds) [\e[34mTest\e[0m] [\e[31mERROR\e[0m]: \"$BACKUP_PATH\" still exists."
     return 1
 }
 
@@ -75,6 +74,14 @@ export BACKUP_DIR="./backup"
 test_cmd "../build.sh"
 test_cmd docker compose down
 test_cmd sudo rm -rf backup data
+
+# Stop stack on exit
+cleanup_on_exit() {
+    test_cmd docker compose down
+}
+
+trap cleanup_on_exit EXIT
+
 test_cmd docker compose up -d
 test_cmd test_new_backup 10
 test_set backup00
@@ -130,4 +137,4 @@ test_cmd test_backup_present backup45
 test_cmd docker compose logs db-backup
 test_cmd docker compose down
 test_cmd sudo rm -rf backup data
-echo "Tests successful."
+echo -e "$(date --rfc-3339=seconds) [\e[34mTest\e[0m] [\e[32m OK \e[0m]: Tests successful."
