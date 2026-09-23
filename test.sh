@@ -3,19 +3,19 @@
 set -uo pipefail
 
 # Log and execute the given command.
-log_cmd() {
+test_cmd() {
     echo "$(date --rfc-3339=seconds) [Test] [exec]: $*"
     "$@"
     local err="$?"
     if test "$err" -ne 0; then
         echo "$(date --rfc-3339=seconds) [Test] [ERROR]: Command exited with code $err."
-        log_cmd docker compose down
+        test_cmd docker compose down
         exit "$err"
     fi
 }
 
 # Log and assign the current BACKUP_PATH to the variable named $1.
-log_set() {
+test_set() {
     echo "$(date --rfc-3339=seconds) [Test] [ set]: $1=$BACKUP_PATH"
     declare -g "$1"="$BACKUP_PATH"
 }
@@ -72,62 +72,62 @@ export MARIADB_USER="$DB_USER"
 export MARIADB_PASSWORD="$DB_PASSWORD"
 export MARIADB_HOST="db"
 export BACKUP_DIR="./backup"
-log_cmd "../build.sh"
-log_cmd docker compose down
-log_cmd sudo rm -rf backup data
-log_cmd docker compose up -d
-log_cmd test_new_backup 10
-log_set backup00
-log_cmd db_update 5
-log_cmd test_backup_value backup00 0
-log_cmd sleep 5
-log_cmd docker compose exec db-backup backup.sh
-log_cmd test_new_backup 0
-log_set backup05
-log_cmd test_backup_present backup00
-log_cmd db_update 10
-log_cmd test_backup_value backup05 5
-log_cmd sleep 4
-log_cmd test_new_backup
-log_set backup10
-log_cmd test_backup_present backup00
-log_cmd test_backup_present backup05
-log_cmd db_update 20
-log_cmd test_backup_value backup10 10
-log_cmd sleep 9
-log_cmd test_new_backup
-log_set backup20
-log_cmd test_backup_pruned backup00 0
-log_cmd test_backup_present backup05
-log_cmd test_backup_present backup10
-log_cmd db_update 35
-log_cmd test_backup_value backup20 20
-log_cmd docker compose stop db-backup
-log_cmd sleep 8
-log_cmd docker compose start db-backup
-log_cmd test_backup_present backup05
-log_cmd test_backup_present backup10
-log_cmd test_backup_present backup20
-log_cmd sleep 5
-log_cmd test_new_backup 3
-log_set backup35
-log_cmd test_backup_pruned backup05 0
-log_cmd test_backup_pruned backup10 0
-log_cmd test_backup_present backup20
-log_cmd db_update 45
-log_cmd test_backup_value backup35 35
-log_cmd docker compose exec db-backup restore.sh "$backup20"
-log_cmd sleep 9
-log_cmd test_new_backup
-log_set backup45
-log_cmd test_backup_pruned backup20 0
-log_cmd test_backup_present backup35
-log_cmd sleep 0.1
-log_cmd test_backup_value backup45 20
-log_cmd docker compose exec db-backup prune.sh
-log_cmd test_backup_present backup35
-log_cmd test_backup_present backup45
-log_cmd docker compose logs db-backup
-log_cmd docker compose down
-log_cmd sudo rm -rf backup data
+test_cmd "../build.sh"
+test_cmd docker compose down
+test_cmd sudo rm -rf backup data
+test_cmd docker compose up -d
+test_cmd test_new_backup 10
+test_set backup00
+test_cmd db_update 5
+test_cmd test_backup_value backup00 0
+test_cmd sleep 5
+test_cmd docker compose exec db-backup backup.sh
+test_cmd test_new_backup 0
+test_set backup05
+test_cmd test_backup_present backup00
+test_cmd db_update 10
+test_cmd test_backup_value backup05 5
+test_cmd sleep 4
+test_cmd test_new_backup
+test_set backup10
+test_cmd test_backup_present backup00
+test_cmd test_backup_present backup05
+test_cmd db_update 20
+test_cmd test_backup_value backup10 10
+test_cmd sleep 9
+test_cmd test_new_backup
+test_set backup20
+test_cmd test_backup_pruned backup00 0
+test_cmd test_backup_present backup05
+test_cmd test_backup_present backup10
+test_cmd db_update 35
+test_cmd test_backup_value backup20 20
+test_cmd docker compose stop db-backup
+test_cmd sleep 8
+test_cmd docker compose start db-backup
+test_cmd test_backup_present backup05
+test_cmd test_backup_present backup10
+test_cmd test_backup_present backup20
+test_cmd sleep 5
+test_cmd test_new_backup 3
+test_set backup35
+test_cmd test_backup_pruned backup05 0
+test_cmd test_backup_pruned backup10 0
+test_cmd test_backup_present backup20
+test_cmd db_update 45
+test_cmd test_backup_value backup35 35
+test_cmd docker compose exec db-backup restore.sh "$backup20"
+test_cmd sleep 9
+test_cmd test_new_backup
+test_set backup45
+test_cmd test_backup_pruned backup20 0
+test_cmd test_backup_present backup35
+test_cmd sleep 0.1
+test_cmd test_backup_value backup45 20
+test_cmd docker compose exec db-backup prune.sh
+test_cmd test_backup_present backup35
+test_cmd test_backup_present backup45
+test_cmd docker compose logs db-backup
+test_cmd docker compose down
+test_cmd sudo rm -rf backup data
 echo "Tests successful."
