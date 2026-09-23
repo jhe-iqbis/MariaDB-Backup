@@ -32,6 +32,31 @@ mysql_debug() {
     fi
 }
 
+# Check configuration
+if test "$#" -ne 0; then
+    mysql_error "This script does not accept arguments."
+fi
+
+check_config() {
+    if test ! -e "$BACKUP_PID_FILE"; then
+        return
+    fi
+    if test ! -f "$BACKUP_PID_FILE"; then
+        mysql_warn "\"$BACKUP_PID_FILE\" exists but is no regular file. Removing..."
+        rm -r "$BACKUP_PID_FILE"
+        return
+    fi
+    local backup_pid
+    backup_pid="$(<"$BACKUP_PID_FILE")"
+    if test -n "$backup_pid" -a "$backup_pid" != "$$" && kill -0 "$backup_pid" 2>/dev/null; then
+        mysql_error "schedule.sh is already running!"
+    else
+        mysql_warn "schedule.sh did not shut down properly. (Did your system crash?)"
+    fi
+}
+check_config
+unset -f check_config
+
 # Handle shutdown signal
 running="true"
 
@@ -40,15 +65,12 @@ handle_shutdown() {
     running="false"
 }
 
-trap handle_shutdown HUP INT QUIT TERM
+cleanup_on_exit() {
+    rm "$BACKUP_PID_FILE"
+}
 
-# Configuration checks
-if test -e "$BACKUP_PID_FILE"; then
-    mysql_error "schedule.sh is already running!"
-fi
-if test "$#" -ne 0; then
-    mysql_error "This script does not accept arguments."
-fi
+trap handle_shutdown HUP INT QUIT TERM
+trap cleanup_on_exit EXIT
 
 # Determine sleep duration
 get_sleep_seconds() {
@@ -108,6 +130,5 @@ while "$running"; do
         sleep_seconds="$BACKUP_RETRY_INTERVAL_SECONDS"
     fi
 done
-rm "$BACKUP_PID_FILE"
 mysql_note "Shutdown successful."
 exit 0
