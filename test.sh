@@ -117,8 +117,8 @@ test_cmd test_backup_present backup20
 test_cmd db_update 45
 test_cmd test_backup_value backup35 35
 test_cmd docker compose exec db-backup restore.sh "$backup20"
-test_cmd sleep 9
-test_cmd test_new_backup
+test_cmd sleep 8
+test_cmd test_new_backup 3
 test_set backup45
 test_cmd test_backup_pruned backup20 0
 test_cmd test_backup_present backup35
