@@ -60,7 +60,7 @@ test_backup_pruned() {
             return 0
         fi
     done
-    echo -e "$(date --rfc-3339=seconds) [\e[34mTest\e[0m] [\e[31mERROR\e[0m]: \"$BACKUP_PATH\" still exists."
+    echo -e "$(date --rfc-3339=seconds) [\e[34mTest\e[0m] [\e[31mERROR\e[0m]: \"${!1}\" still exists."
     return 1
 }
 
