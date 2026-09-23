@@ -65,7 +65,7 @@ test_backup_pruned() {
     return 1
 }
 
-cd "$(dirname "$0")/test"
+cd "$(dirname "$0")/test" || exit
 . .env
 export MARIADB_DATABASE="$DB_DATABASE"
 export MARIADB_USER="$DB_USER"
