@@ -47,7 +47,11 @@ test_new_backup() {
 
 # Test if the backup from the variable named $1 exists.
 test_backup_present() {
-    test -f "${!1}"
+    if test -f "${!1}"; then
+        return 0
+    fi
+    echo -e "$(date --rfc-3339=seconds) [\e[34mTest\e[0m] [\e[31mERROR\e[0m]: \"${!1}\" does not exist."
+    return 1
 }
 
 # Test if the backup from the variable named $1 becomes unavailable in the next $2 seconds. Default is 1 second.
