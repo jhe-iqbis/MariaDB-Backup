@@ -5,5 +5,5 @@ set -eu
 . /etc/environment
 
 test -f "$BACKUP_PID_FILE"
-BACKUP_PID="$(<"$BACKUP_PID_FILE")"
-test -f "/proc/$BACKUP_PID/status"
+backup_pid="$(<"$BACKUP_PID_FILE")"
+kill -0 "$backup_pid"
