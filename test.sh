@@ -75,7 +75,7 @@ export MARIADB_USER="$DB_USER"
 export MARIADB_PASSWORD="$DB_PASSWORD"
 export MARIADB_HOST="db"
 export BACKUP_DIR="./backup"
-test_cmd "../build.sh"
+test_cmd "../build.sh" "$@"
 test_cmd docker compose down
 test_cmd sudo rm -rf backup data
 
