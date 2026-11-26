@@ -70,4 +70,12 @@ for backup_path in "$BACKUP_DIR/backup-$MARIADB_HOST-$MARIADB_DATABASE-"*.sql.zs
         exitcode="3"
     fi
 done
+for backup_path in "$BACKUP_DIR/backup-$MARIADB_HOST-$MARIADB_DATABASE-"*.sql.zst.tmp; do
+    if rm "$backup_path"; then
+        mysql_note "Pruned incomplete backup \"$backup_path\"."
+    else
+        mysql_warn "Unable to prune incomplete backup \"$backup_path\"."
+        exitcode="4"
+    fi
+done
 exit "$exitcode"
