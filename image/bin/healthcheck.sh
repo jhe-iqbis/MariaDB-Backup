@@ -2,7 +2,7 @@
 
 set -eu
 
-. /etc/environment
+. /run/mariadb-backup.env
 
 test -f "$BACKUP_PID_FILE"
 backup_pid="$(<"$BACKUP_PID_FILE")"

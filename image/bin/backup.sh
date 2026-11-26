@@ -3,7 +3,7 @@
 set -euo pipefail
 shopt -s nullglob
 
-. /etc/environment
+. /run/mariadb-backup.env
 
 ### BEGIN Official MariaDB functions taken from https://github.com/MariaDB/mariadb-docker/blob/master/12.0/docker-entrypoint.sh
 # The functions in this section should always match the official implementation.

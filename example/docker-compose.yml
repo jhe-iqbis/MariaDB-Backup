@@ -1,27 +1,37 @@
 services:
   db:
     image: ${DB_IMAGE?:error}
+    security_opt:
+      - no-new-privileges=true
+    cap_drop:
+      - ALL
     environment:
       TZ: ${TZ?:error}
       MARIADB_DATABASE: ${DB_DATABASE?:error}
       MARIADB_USER: ${DB_USER?:error}
       MARIADB_PASSWORD: ${DB_PASSWORD?:error}
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD?:error}
+      MYSQL_HISTFILE: /dev/null
     networks:
-      - default
+      - db
+    read_only: true
     restart: always
+    tmpfs:
+      - /run/mysqld:rw,nosuid,nodev,noexec,size=4k,mode=1777
+    user: "mysql:mysql"
     volumes:
       - type: bind
-        source: ./initdb
+        source: ./config/db/init
         target: /docker-entrypoint-initdb.d
         read_only: true
         bind:
           create_host_path: false
-      - type: bind
-        source: ./data/db
+      - type: volume
+        source: db-mysql
         target: /var/lib/mysql
-        bind:
-          create_host_path: true
+      - type: volume
+        source: db-tmp
+        target: /tmp
     healthcheck:
       test: [ "CMD", "healthcheck.sh", "--connect", "--innodb_initialized" ]
       interval: 10m
@@ -32,6 +42,10 @@ services:
 
   db-backup:
     image: ghcr.io/jhe-iqbis/mariadb-backup
+    security_opt:
+      - no-new-privileges=true
+    cap_drop:
+      - ALL
     depends_on:
       db:
         condition: service_healthy
@@ -41,6 +55,7 @@ services:
       MARIADB_USER: ${DB_USER?:error}
       MARIADB_PASSWORD: ${DB_PASSWORD?:error}
       MARIADB_HOST: db
+      MYSQL_HISTFILE: /dev/null
       # DEBUG: "false"
       # MARIADB_ARGS: "--skip-ssl"
       # BACKUP_DIR: "/backup"
@@ -50,14 +65,25 @@ services:
       # PRUNE_AGE_SECONDS: "60 * 60 * 24 * 30"
       # PRUNE_RETAIN_COUNT: "64"
     networks:
-      - default
+      - db
+    read_only: true
     restart: always
+    tmpfs:
+      - /run:rw,nosuid,nodev,noexec,size=16k,mode=0700
     volumes:
       - type: bind
-        source: ./backup
+        source: ./backup/db/mysql
         target: /backup
         bind:
           create_host_path: true
 
 networks:
-  default:
+  db:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+      com.docker.network.bridge.gateway_mode_ipv6: isolated
+volumes:
+  db-mysql:
+  db-tmp:

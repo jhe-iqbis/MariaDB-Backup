@@ -74,9 +74,9 @@ export MARIADB_DATABASE="$DB_DATABASE"
 export MARIADB_USER="$DB_USER"
 export MARIADB_PASSWORD="$DB_PASSWORD"
 export MARIADB_HOST="db"
-export BACKUP_DIR="./backup"
+export BACKUP_DIR="./backup/db/mysql"
 test_cmd "../build.sh" "$@"
-test_cmd docker compose down
+test_cmd docker compose down -v
 test_cmd sudo rm -rf backup data
 
 # Stop stack on exit
@@ -132,7 +132,7 @@ test_cmd test_backup_pruned backup10 0
 test_cmd test_backup_present backup20
 test_cmd db_update 45
 test_cmd test_backup_value backup35 35
-test_cmd docker compose exec db-backup restore.sh "$backup20"
+test_cmd docker compose exec db-backup restore.sh "${backup20##*/}"
 test_cmd sleep 8
 test_cmd docker compose exec db-backup healthcheck.sh
 test_cmd test_new_backup 3
@@ -167,6 +167,6 @@ test_cmd test_backup_pruned backup45 0
 test_cmd test_backup_present backup60
 test_cmd test_backup_present backup70
 test_cmd docker compose logs db-backup
-test_cmd docker compose down
+test_cmd docker compose down -v
 test_cmd sudo rm -rf backup data
 echo -e "$(date --rfc-3339=seconds) [\e[34mTest\e[0m] [\e[32m OK \e[0m]: Tests successful."

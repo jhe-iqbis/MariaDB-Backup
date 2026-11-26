@@ -9,7 +9,13 @@
         "mariadb",
         "mysql",
         "MYSQL",
+        "mysqld",
         "mysqldump",
+        "nodev",
+        "noexec",
+        "nosuid",
+        "SETUID",
+        "tmpfs",
         "tzdata",
         "zstd"
     ]

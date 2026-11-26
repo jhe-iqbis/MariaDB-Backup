@@ -150,15 +150,15 @@ mysql_note "Configuration OK"
 # Export configuration
 export DEBUG
 export MARIADB_ARGS
-export BACKUP_PID_FILE="/var/run/mariadb-backup.pid"
+export BACKUP_PID_FILE="/run/mariadb-backup.pid"
 export BACKUP_DIR
 export BACKUP_INTERVAL_SECONDS
 export BACKUP_RETRY_INTERVAL_SECONDS
 export BACKUP_NEXT_DATE
 export PRUNE_AGE_SECONDS
 export PRUNE_RETAIN_COUNT
-export >>/etc/environment
-mysql_note "Configuration written to /etc/environment"
+export >/run/mariadb-backup.env
+mysql_note "Configuration written to /run/mariadb-backup.env"
 
 # Exec command
 exec "$@"
