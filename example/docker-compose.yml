@@ -1,16 +1,16 @@
 services:
   db:
-    image: ${DB_IMAGE?:error}
+    image: ${DB_IMAGE:?error}
     security_opt:
       - no-new-privileges=true
     cap_drop:
       - ALL
     environment:
-      TZ: ${TZ?:error}
-      MARIADB_DATABASE: ${DB_DATABASE?:error}
-      MARIADB_USER: ${DB_USER?:error}
-      MARIADB_PASSWORD: ${DB_PASSWORD?:error}
-      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD?:error}
+      TZ: ${TZ:?error}
+      MARIADB_DATABASE: ${DB_DATABASE:?error}
+      MARIADB_USER: ${DB_USER:?error}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?error}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?error}
       MYSQL_HISTFILE: /dev/null
     networks:
       - db
@@ -50,10 +50,10 @@ services:
       db:
         condition: service_healthy
     environment:
-      TZ: ${TZ?:error}
-      MARIADB_DATABASE: ${DB_DATABASE?:error}
-      MARIADB_USER: ${DB_USER?:error}
-      MARIADB_PASSWORD: ${DB_PASSWORD?:error}
+      TZ: ${TZ:?error}
+      MARIADB_DATABASE: ${DB_DATABASE:?error}
+      MARIADB_USER: ${DB_USER:?error}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?error}
       MARIADB_HOST: db
       MYSQL_HISTFILE: /dev/null
       # DEBUG: "false"
