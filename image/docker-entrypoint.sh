@@ -79,7 +79,7 @@ _mariadb_file_env_req() {
     shift
     local maria="MARIADB_${var#MYSQL_}"
     _mariadb_file_env "$var" "$@"
-    if test -z "${!maria:-}"; then
+    if [[ -z "${!maria:-}" ]]; then
         mysql_error "Missing value for environment variable $maria."
     fi
 }
@@ -93,42 +93,42 @@ handle_shutdown() {
 trap handle_shutdown HUP INT QUIT TERM
 
 # Configuration checks
-if test "$DEBUG" != "false" -a "$DEBUG" != "true"; then
+if [[ "$DEBUG" != "false" && "$DEBUG" != "true" ]]; then
     mysql_error "DEBUG must be \"false\" or \"true\"."
 fi
 declare -i BACKUP_INTERVAL_SECONDS="$BACKUP_INTERVAL_SECONDS"
-if test "$BACKUP_INTERVAL_SECONDS" -lt 1; then
+if [[ "$BACKUP_INTERVAL_SECONDS" -lt 1 ]]; then
     mysql_error "BACKUP_INTERVAL_SECONDS must evaluate to a positive integer."
 fi
 declare -i BACKUP_RETRY_INTERVAL_SECONDS="$BACKUP_RETRY_INTERVAL_SECONDS"
-if test "$BACKUP_RETRY_INTERVAL_SECONDS" -lt 1; then
+if [[ "$BACKUP_RETRY_INTERVAL_SECONDS" -lt 1 ]]; then
     mysql_error "BACKUP_RETRY_INTERVAL_SECONDS must evaluate to a positive integer."
 fi
 if ! date --date="$BACKUP_NEXT_DATE" >/dev/null; then
     mysql_error "Invalid definition of BACKUP_NEXT_DATE: The string must be understood by \`date --date=BACKUP_NEXT_DATE\`."
 fi
-if test "$(date --date="$BACKUP_NEXT_DATE" '+%s')" -lt "$(date '+%s')"; then
+if [[ "$(date --date="$BACKUP_NEXT_DATE" '+%s')" -lt "$(date '+%s')" ]]; then
     mysql_error "Evaluation of BACKUP_NEXT_DATE gave timestamp in the past."
 fi
 declare -i PRUNE_AGE_SECONDS="$PRUNE_AGE_SECONDS"
-if test "$PRUNE_AGE_SECONDS" -lt 1; then
+if [[ "$PRUNE_AGE_SECONDS" -lt 1 ]]; then
     mysql_error "PRUNE_AGE_SECONDS must evaluate to a positive integer."
 fi
 declare -i PRUNE_RETAIN_COUNT="$PRUNE_RETAIN_COUNT"
-if test "$PRUNE_RETAIN_COUNT" -lt 0; then
+if [[ "$PRUNE_RETAIN_COUNT" -lt 0 ]]; then
     mysql_error "PRUNE_RETAIN_COUNT must evaluate to a non-negative integer."
 fi
-if test ! -d "$BACKUP_DIR"; then
+if [[ ! -d "$BACKUP_DIR" ]]; then
     mysql_error "BACKUP_DIR \"$BACKUP_DIR\" not mounted."
 fi
-if test ! -r "$BACKUP_DIR" -o ! -x "$BACKUP_DIR"; then
+if [[ ! -r "$BACKUP_DIR" || ! -x "$BACKUP_DIR" ]]; then
     mysql_error "Cannot read BACKUP_DIR \"$BACKUP_DIR\"."
 fi
-if test ! -w "$BACKUP_DIR"; then
+if [[ ! -w "$BACKUP_DIR" ]]; then
     mysql_error "Cannot write to BACKUP_DIR \"$BACKUP_DIR\"."
 fi
 write_test_path="$BACKUP_DIR/mariadb-backup_write-test"
-if test -e "$write_test_path" && ! rm "$write_test_path"; then
+if [[ -e "$write_test_path" ]] && ! rm "$write_test_path"; then
     mysql_error "Cannot remove \"$write_test_path\"."
 fi
 if ! touch "$write_test_path"; then

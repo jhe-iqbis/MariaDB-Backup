@@ -7,7 +7,7 @@ test_cmd() {
     echo -e "$(date --rfc-3339=seconds) [\e[34mTest\e[0m] [\e[33mexec\e[0m]: $*"
     "$@"
     local err="$?"
-    if test "$err" -ne 0; then
+    if [[ "$err" -ne 0 ]]; then
         echo -e "$(date --rfc-3339=seconds) [\e[34mTest\e[0m] [\e[31mERROR\e[0m]: Command exited with code $err."
         exit "$err"
     fi
@@ -35,7 +35,7 @@ test_new_backup() {
     local i
     for ((i = 0; i <= "${1:-2}00"; i++)); do
         BACKUP_PATH="$BACKUP_DIR/backup-$MARIADB_HOST-$MARIADB_DATABASE-$(date -Is).sql.zst"
-        if test -f "$BACKUP_PATH"; then
+        if [[ -f "$BACKUP_PATH" ]]; then
             return 0
         else
             sleep 0.01
@@ -47,7 +47,7 @@ test_new_backup() {
 
 # Test if the backup from the variable named $1 exists.
 test_backup_present() {
-    if test -f "${!1}"; then
+    if [[ -f "${!1}" ]]; then
         return 0
     fi
     echo -e "$(date --rfc-3339=seconds) [\e[34mTest\e[0m] [\e[31mERROR\e[0m]: \"${!1}\" does not exist."
@@ -58,7 +58,7 @@ test_backup_present() {
 test_backup_pruned() {
     local i
     for ((i = 0; i <= "${2:-1}00"; i++)); do
-        if test -f "${!1}"; then
+        if [[ -f "${!1}" ]]; then
             sleep 0.01
         else
             return 0

@@ -43,7 +43,7 @@ declare -i is_force="0"
 getoptstr="$(getopt -n "$0" -o "hf" -l "help,force" -- "$@")"
 eval set -- "$getoptstr"
 unset getoptstr
-while test "$#" -gt 0; do
+while true; do
     case "$1" in
     "-h" | "--help")
         usage
@@ -65,16 +65,16 @@ while test "$#" -gt 0; do
     esac
     shift
 done
-if test "$#" -ne 1; then
+if [[ "$#" -ne 1 ]]; then
     mysql_error "$(usage)"
 fi
 
 for backup_path in "$1" "$1.zst" "$1.sql.zst" "$BACKUP_DIR/$1" "$BACKUP_DIR/$1.zst" "$BACKUP_DIR/$1.sql.zst" "$BACKUP_DIR/backup_$1" "$BACKUP_DIR/backup_$1.zst" "$BACKUP_DIR/backup_$1.sql.zst" "$BACKUP_DIR/backup-$MARIADB_HOST-$1" "$BACKUP_DIR/backup-$MARIADB_HOST-$1.zst" "$BACKUP_DIR/backup-$MARIADB_HOST-$1.sql.zst" "$BACKUP_DIR/backup-$MARIADB_HOST-$MARIADB_DATABASE-$1" "$BACKUP_DIR/backup-$MARIADB_HOST-$MARIADB_DATABASE-$1.zst" "$BACKUP_DIR/backup-$MARIADB_HOST-$MARIADB_DATABASE-$1.sql.zst" ""; do
-    if test -e "$backup_path"; then
+    if [[ -e "$backup_path" ]]; then
         break
     fi
 done
-if test -z "$backup_path"; then
+if [[ -z "$backup_path" ]]; then
     mysql_error "BACKUP_PATH \"$1\" not found."
 fi
 if [[ "$is_force" -eq "0" && "$backup_path" != *"backup-$MARIADB_HOST-$MARIADB_DATABASE-"*.sql.zst ]]; then

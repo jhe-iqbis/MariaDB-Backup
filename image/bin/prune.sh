@@ -32,7 +32,7 @@ mysql_debug() {
     fi
 }
 
-if test "$#" -ne 0; then
+if [[ "$#" -ne 0 ]]; then
     mysql_error "This script does not accept arguments."
 fi
 
@@ -42,7 +42,7 @@ prune_timestamp="$(date '+%s')-$PRUNE_AGE_SECONDS"
 declare -i backup_count="0"
 for backup_path in "$BACKUP_DIR/backup-$MARIADB_HOST-$MARIADB_DATABASE-"*.sql.zst; do
     backup_timestamp="$(stat --printf=%W "$backup_path")"
-    if test "$backup_timestamp" -lt "$prune_timestamp"; then
+    if [[ "$backup_timestamp" -lt "$prune_timestamp" ]]; then
         if rm "$backup_path"; then
             mysql_note "Pruned backup \"$backup_path\" by age."
         else
@@ -57,7 +57,7 @@ for backup_path in "$BACKUP_DIR/backup-$MARIADB_HOST-$MARIADB_DATABASE-"*.sql.zs
     fi
 done
 for backup_path in "$BACKUP_DIR/backup-$MARIADB_HOST-$MARIADB_DATABASE-"*.sql.zst; do
-    if test "$backup_count" -le "$PRUNE_RETAIN_COUNT"; then
+    if [[ "$backup_count" -le "$PRUNE_RETAIN_COUNT" ]]; then
         break
     fi
     # Consider the following scenario: prune:count OK OK

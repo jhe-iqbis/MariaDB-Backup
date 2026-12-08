@@ -32,13 +32,13 @@ mysql_debug() {
     fi
 }
 
-if test "$#" -ne 0; then
+if [[ "$#" -ne 0 ]]; then
     mysql_error "This script does not accept arguments."
 fi
 
 while true; do
     backup_path="$BACKUP_DIR/backup-$MARIADB_HOST-$MARIADB_DATABASE-$(date -Is).sql.zst"
-    if test -e "$backup_path"; then
+    if [[ -e "$backup_path" ]]; then
         mysql_warn "Path \"$backup_path\" already exists. Waiting one second and trying again."
         sleep 1
         continue
